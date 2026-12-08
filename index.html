@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Massa-Mola | Relatório Experimental – IFMS Três Lagoas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ifms: {
+              green: '#1B5E20',
+              emerald: '#329A3E',
+              light: '#4ADE80',
+              red: '#C62828',
+              dark: '#0B131E',
+              card: '#111C2D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base e customizações para impressão e estética científica */
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-panel {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .grid-bg {
+      background-image: radial-gradient(rgba(50, 154, 62, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .grid-bg {
+      background-image: radial-gradient(rgba(74, 222, 128, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    input[type="range"] {
+      accent-color: #329A3E;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-break {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#0B131E] dark:text-slate-100 transition-colors duration-300 grid-bg">
+
+  <!-- Barra de Progresso de Leitura -->
+  <div class="fixed top-0 left-0 w-full h-1 z-50 bg-slate-200/50 dark:bg-slate-800/50 no-print">
+    <div id="readingProgress" class="h-full bg-gradient-to-r from-[#1B5E20] via-[#329A3E] to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- Navbar Institucional Fixa -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-[#0B131E]/85 glass-panel border-b border-slate-200/80 dark:border-slate-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo e Título IFMS -->
+        <a href="#inicio" class="flex items-center gap-3 group">
+          <!-- Logotipo SVG Oficial Estilizado do IFMS -->
+          <svg class="w-9 h-9 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 66 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="11" cy="11" r="9.5" fill="#C62828" />
+            <rect x="24" y="1.5" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="46" y="1.5" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="1.5" y="23" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="24" y="23" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="1.5" y="44.5" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="24" y="44.5" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="46" y="44.5" width="19" height="19" rx="4" fill="#329A3E" />
+            <rect x="1.5" y="66" width="19" height="17" rx="4" fill="#329A3E" />
+            <rect x="24" y="66" width="19" height="17" rx="4" fill="#329A3E" />
+          </svg>
+          <div class="leading-tight">
+            <span class="block text-xs font-bold tracking-wider uppercase text-[#1B5E20] dark:text-emerald-400">IFMS • Campus Três Lagoas</span>
+            <span class="block text-sm font-extrabold text-slate-900 dark:text-white">Física Experimental • MHS</span>
+          </div>
+        </a>
+
+        <!-- Links de Navegação Desktop -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+          <a href="#simulador" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Simulador</a>
+          <a href="#fundamentacao" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Teoria</a>
+          <a href="#arranjo" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Arranjo & Método</a>
+          <a href="#dados" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Tabelas</a>
+          <a href="#graficos" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Gráficos</a>
+          <a href="#discussao" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-[#1B5E20] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">Conclusão</a>
+          <a href="#na-pratica" class="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#329A3E]/15 text-[#1B5E20] dark:bg-emerald-500/20 dark:text-emerald-300 border border-[#329A3E]/40 font-bold hover:bg-[#329A3E] hover:text-white transition">
+            <span class="w-2 h-2 rounded-full bg-[#329A3E] animate-ping"></span>
+            Nosso trabalho na prática
+          </a>
+        </nav>
+
+        <!-- Ações: Tema e Imprimir -->
+        <div class="flex items-center gap-2">
+          <button id="themeToggle" type="button" title="Alternar Tema Claro/Escuro" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-[#329A3E] transition">
+            <!-- Ícone Sol (visível no dark) -->
+            <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <!-- Ícone Lua (visível no light) -->
+            <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button onclick="window.print()" type="button" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1B5E20] hover:bg-[#329A3E] text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Imprimir / PDF</span>
+          </button>
+
+          <!-- Botão Menu Mobile -->
+          <button id="mobileMenuBtn" type="button" class="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B131E] px-4 py-3 space-y-1">
+      <a href="#simulador" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Simulador Interativo</a>
+      <a href="#fundamentacao" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Introdução e Teoria</a>
+      <a href="#arranjo" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Arranjo Experimental</a>
+      <a href="#dados" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Coleta de Dados (Tabelas)</a>
+      <a href="#graficos" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Análise Gráfica</a>
+      <a href="#discussao" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Discussão e Conclusão</a>
+      <a href="#na-pratica" class="block px-3 py-2 rounded-lg text-sm font-bold text-[#1B5E20] dark:text-emerald-400 bg-emerald-500/10">Nosso trabalho na prática</a>
+    </div>
+  </header>
+
+  <!-- Hero Section Institucional -->
+  <section id="inicio" class="relative overflow-hidden pt-10 pb-14 lg:pt-16 lg:pb-20 border-b border-slate-200/80 dark:border-slate-800/80">
+    <!-- Brilho ambiental decorativo -->
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-[#329A3E]/15 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-[#1B5E20]/10 dark:bg-emerald-700/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#1B5E20]/10 text-[#1B5E20] dark:bg-emerald-500/15 dark:text-emerald-300 border border-[#329A3E]/30">
+          <span class="w-2 h-2 rounded-full bg-[#329A3E] animate-pulse"></span>
+          Relatório Experimental de Física • 2026
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          Curso Técnico Integrado em Informática – Turma 2A
+        </span>
+        <a href="#na-pratica" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#329A3E] text-white hover:bg-[#1B5E20] shadow-sm transition no-print">
+          <span>▶ Ver fotos e vídeos: Nosso trabalho na prática</span>
+        </a>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight max-w-4xl">
+        Estudo do <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#1B5E20] to-[#329A3E] dark:from-emerald-400 dark:to-teal-300">Sistema Massa-Mola</span>: Lei de Hooke, MHS e Determinação da Constante Elástica
+      </h1>
+
+      <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+        Investigação quantitativa das leis dinâmicas e cinemáticas do Movimento Harmônico Simples (MHS) no Laboratório de Física do Instituto Federal de Mato Grosso do Sul (IFMS – Campus Três Lagoas), avaliando a influência da massa suspensa, da rigidez elástica e da amplitude inicial.
+      </p>
+
+      <!-- Card dos Integrantes & Badges de Resultados -->
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Autores -->
+        <div class="lg:col-span-5 p-5 rounded-2xl bg-white/90 dark:bg-[#111C2D]/90 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Equipe Executora (Informática 2A)</div>
+            <ul class="space-y-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+              <li class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#1B5E20]/15 dark:bg-emerald-500/20 text-[#1B5E20] dark:text-emerald-300 font-mono text-xs font-bold flex items-center justify-center">01</span>
+                <span>Felipe Antonio da Silva Prevelato</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#1B5E20]/15 dark:bg-emerald-500/20 text-[#1B5E20] dark:text-emerald-300 font-mono text-xs font-bold flex items-center justify-center">02</span>
+                <span>Bryan Marcelo Pedroso Ramos</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#1B5E20]/15 dark:bg-emerald-500/20 text-[#1B5E20] dark:text-emerald-300 font-mono text-xs font-bold flex items-center justify-center">03</span>
+                <span>Matheus Gabriel Francisco de Souza</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>IFMS • Campus Três Lagoas – MS</span>
+            <span class="font-mono font-semibold text-[#1B5E20] dark:text-emerald-400">Ano Letivo 2026</span>
+          </div>
+        </div>
+
+        <!-- Badges de Descobertas Principais -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-white/90 dark:bg-[#111C2D]/90 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Constante Elástica</span>
+            <div class="my-2">
+              <span class="font-mono text-3xl font-extrabold text-[#1B5E20] dark:text-emerald-400">8,44</span>
+              <span class="font-mono text-sm font-semibold text-slate-500">N/m</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Determinada via regressão linear <span class="font-mono">k = 4π² / m_reta</span> na Etapa 1.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white/90 dark:bg-[#111C2D]/90 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ajuste Linear (T² × m)</span>
+            <div class="my-2">
+              <span class="font-mono text-3xl font-extrabold text-sky-600 dark:text-sky-400">0,9985</span>
+              <span class="font-mono text-sm font-semibold text-slate-500">R²</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Equação: <span class="font-mono">y = 4,6800x + 0,0775</span> com altíssima correlação.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white/90 dark:bg-[#111C2D]/90 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Isocronismo (MHS)</span>
+            <div class="my-2">
+              <span class="font-mono text-3xl font-extrabold text-amber-600 dark:text-amber-400">≤ 3,0%</span>
+              <span class="font-mono text-sm font-semibold text-slate-500">ΔT/T₀</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Razão <span class="font-mono">T(A₀)/T₀</span> entre 1,00 e 1,03 para amplitudes de 2 a 8 cm.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO: SIMULADOR INTERATIVO DO SISTEMA MASSA-MOLA (HTML5 CANVAS)      -->
+    <!-- ===================================================================== -->
+    <section id="simulador" class="scroll-mt-24 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Laboratório Virtual Interativo</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Simulador Físico do Sistema Massa-Mola</h2>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Experimente os parâmetros reais das Etapas 1, 2 e 3 em tempo real.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white dark:bg-[#111C2D] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-lg">
+        <!-- Canvas da Simulação -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div id="simContainer" class="relative w-full h-[400px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
+            <canvas id="springCanvas" class="w-full h-full block"></canvas>
+
+            <!-- HUD Superior no Canvas -->
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-xs font-mono text-emerald-400">
+                Cronômetro: <span id="simClock" class="font-bold text-white">0,00 s</span> • Ciclos: <span id="simCycles" class="font-bold text-amber-400">0</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-xs font-mono text-rose-400">
+                F<sub>el</sub> = <span id="simForce" class="font-bold text-white">0,00 N</span>
+              </div>
+            </div>
+
+            <!-- Botões de Controle do Canvas -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="simPlayPause" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#329A3E] hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+                  Pausar
+                </button>
+                <button id="simReset" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition">
+                  Reiniciar Ciclo
+                </button>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 bg-slate-950/75 px-2.5 py-1 rounded-lg">Régua Milimetrada (0–50 cm)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Painel de Controles e Leitura Instantânea -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="sliderMass" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Massa Suspensa (<span class="font-mono">m</span>)</label>
+                <span id="valMass" class="font-mono text-sm font-bold text-[#1B5E20] dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">0,10 kg</span>
+              </div>
+              <input id="sliderMass" type="range" min="0.05" max="0.20" step="0.05" value="0.10" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+                <span>0,05 kg</span>
+                <span>0,10 kg</span>
+                <span>0,15 kg</span>
+                <span>0,20 kg</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="sliderK" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Constante Elástica (<span class="font-mono">k</span>)</label>
+                <span id="valK" class="font-mono text-sm font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-lg">8,44 N/m</span>
+              </div>
+              <input id="sliderK" type="range" min="2.25" max="15.00" step="0.01" value="8.44" class="w-full cursor-pointer" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setSpringPreset(2.25)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-[#329A3E] hover:text-white transition">2,25</button>
+                <button type="button" onclick="setSpringPreset(3.00)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-[#329A3E] hover:text-white transition">3,00</button>
+                <button type="button" onclick="setSpringPreset(5.30)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-[#329A3E] hover:text-white transition">5,30</button>
+                <button type="button" onclick="setSpringPreset(8.44)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-600 text-white font-semibold">8,44 (Exp)</button>
+                <button type="button" onclick="setSpringPreset(9.81)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-[#329A3E] hover:text-white transition">9,81</button>
+                <button type="button" onclick="setSpringPreset(15.00)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-[#329A3E] hover:text-white transition">15,00</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="sliderAmp" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Amplitude Inicial (<span class="font-mono">A₀</span>)</label>
+                <span id="valAmp" class="font-mono text-sm font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-lg">4,0 cm</span>
+              </div>
+              <input id="sliderAmp" type="range" min="2.0" max="8.0" step="0.5" value="4.0" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+                <span>2,0 cm</span>
+                <span>4,0 cm</span>
+                <span>6,0 cm</span>
+                <span>8,0 cm (Limite MHS)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Telemetria Teórica Instantânea -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2">
+            <div class="p-3 rounded-xl bg-slate-900 text-white border border-slate-800 text-center">
+              <span class="block text-[11px] text-slate-400 uppercase">Período (T)</span>
+              <span id="outT" class="font-mono text-lg font-extrabold text-emerald-400">0,684 s</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-white border border-slate-800 text-center">
+              <span class="block text-[11px] text-slate-400 uppercase">Quadrático (T²)</span>
+              <span id="outT2" class="font-mono text-lg font-extrabold text-sky-400">0,468 s²</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-white border border-slate-800 text-center">
+              <span class="block text-[11px] text-slate-400 uppercase">Freq. (ω)</span>
+              <span id="outOmega" class="font-mono text-lg font-extrabold text-amber-400">9,19 rad/s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 1: INTRODUÇÃO & FUNDAMENTAÇÃO TEÓRICA                          -->
+    <!-- ===================================================================== -->
+    <section id="fundamentacao" class="scroll-mt-24 space-y-8 print-break">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Seção A & B</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Introdução e Fundamentação Teórica</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Introdução -->
+        <div class="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-[#1B5E20] dark:text-emerald-400 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-[#1B5E20]/10 dark:bg-emerald-500/15 flex items-center justify-center font-mono text-sm">A</span>
+            Contextualização e Pergunta Investigativa
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Um sistema massa-mola vertical ideal consiste em um corpo de massa <em>m</em> suspenso na extremidade livre de uma mola helicoidal leve e perfeitamente elástica, de constante elástica <em>k</em>. Quando o corpo é afastado de sua posição de equilíbrio estático por um pequeno deslocamento e liberado a partir do repouso, a força restauradora elástica atua no sentido de restabelecer o equilíbrio, fazendo o conjunto executar um movimento periódico denominado <strong>Movimento Harmônico Simples (MHS)</strong>.
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            O período de oscilação (<em>T</em>) é definido como o intervalo de tempo necessário para que o sistema complete um ciclo inteiro de ida e volta. Dentro do regime elástico linear da mola, o período depende exclusivamente da massa suspensa (<em>m</em>) e da constante elástica (<em>k</em>), mostrando-se independente da amplitude inicial do deslocamento (propriedade do <strong>isocronismo</strong>).
+          </p>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border-l-4 border-[#1B5E20] dark:border-emerald-400">
+            <span class="block text-xs font-bold uppercase tracking-wider text-[#1B5E20] dark:text-emerald-300 mb-1">Pergunta Investigativa</span>
+            <p class="text-sm font-medium text-slate-800 dark:text-slate-200">
+              “Como a massa suspensa (<em>m</em>), a constante elástica da mola (<em>k</em>) e a amplitude inicial (<em>A</em><sub>0</sub>) afetam o período de oscilação de um sistema massa-mola, e de que forma podemos determinar experimentalmente a constante elástica da mola utilizada?”
+            </p>
+          </div>
+        </div>
+
+        <!-- Coluna Equações e Linearização -->
+        <div class="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-[#1B5E20] dark:text-emerald-400 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-[#1B5E20]/10 dark:bg-emerald-500/15 flex items-center justify-center font-mono text-sm">B</span>
+            Equações do MHS e Linearização Gráfica
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+              <span class="text-xs font-semibold text-slate-400 uppercase">1. Lei de Hooke</span>
+              <div class="font-mono text-lg font-bold text-slate-900 dark:text-white mt-1">F<sub>el</sub> = −k · x</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Força restauradora proporcional e oposta à deformação <em>x</em>.</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+              <span class="text-xs font-semibold text-slate-400 uppercase">2. Período do MHS</span>
+              <div class="font-mono text-lg font-bold text-[#1B5E20] dark:text-emerald-400 mt-1">T = 2π · √(m / k)</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Relação direta com √<em>m</em> e inversa com √<em>k</em>.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Linearização para Análise Gráfica</span>
+            <div class="font-mono text-base sm:text-lg font-bold text-white">
+              T² = (4π² / k) · m    |    k<sub>exp</sub> = 4π² / m<sub>reta</sub>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Ao plotar <em>T</em><sup>2</sup> × <em>m</em>, obtém-se uma reta <em>y</em> = <em>m</em><sub>reta</sub>·<em>x</em> + <em>b</em> cujo coeficiente angular fornece diretamente <em>k</em><sub>exp</sub>. O pequeno intercepto <em>b</em> > 0 reflete a massa efetiva da própria mola (~1/3 de sua massa) e do suporte porta-massas que participam da inércia.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 2: ARRANJO EXPERIMENTAL, MATERIAIS, PROCEDIMENTO E PROBLEMAS    -->
+    <!-- ===================================================================== -->
+    <section id="arranjo" class="scroll-mt-24 space-y-8 print-break">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Seções C, D, E & F</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Arranjo Experimental, Materiais e Procedimento</h2>
+      </div>
+
+      <!-- Diagrama Técnico SVG + Descrição -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-white dark:bg-[#111C2D] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <div class="lg:col-span-6 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Montagem na Bancada (Kit Didático PHYWE)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            A mola helicoidal é suspensa verticalmente em uma haste metálica horizontal fixada por uma mufa dupla a um suporte universal com base retangular azul. Na extremidade inferior acopla-se o suporte porta-massas cilíndrico onde são encaixadas as massas aferidas ranhuradas (PHYWE de 50 g cada).
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Paralelamente à mola, uma régua acrílica milimetrada de 50 cm é mantida rigorosamente na vertical por uma garra presa a um segundo suporte (base em cruz PHYWE). Em todas as medições, cronometrou-se o intervalo de <strong>10 oscilações completas (t<sub>10</sub>)</strong> para diluir por 10 a incerteza fisiológica do tempo de reação humano (<em>T</em> = <em>t</em><sub>méd</sub> / 10).
+          </p>
+
+          <!-- Tabela compacta de Incertezas Instrumentais -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+                <tr>
+                  <th class="py-2 px-3">Instrumento</th>
+                  <th class="py-2 px-3">Menor Divisão</th>
+                  <th class="py-2 px-3">Incerteza Adotada</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                <tr>
+                  <td class="py-2 px-3 font-sans font-medium">Régua milimetrada (50 cm)</td>
+                  <td class="py-2 px-3">1,0 mm (0,001 m)</td>
+                  <td class="py-2 px-3 text-emerald-600 dark:text-emerald-400">± 1,0 mm</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-sans font-medium">Balança digital de bancada</td>
+                  <td class="py-2 px-3">0,01 g (0,00001 kg)</td>
+                  <td class="py-2 px-3 text-emerald-600 dark:text-emerald-400">± 0,01 g</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-sans font-medium">Cronômetro digital (Manual)</td>
+                  <td class="py-2 px-3">0,01 s</td>
+                  <td class="py-2 px-3 text-amber-600 dark:text-amber-400">± 0,20 s (reação)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Diagrama Esquemático Vetorial -->
+        <div class="lg:col-span-6 bg-slate-50 dark:bg-slate-900/90 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <svg viewBox="0 0 540 330" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Bancada -->
+            <rect x="20" y="295" width="500" height="16" rx="4" fill="#334155" />
+            <text x="445" y="307" fill="#cbd5e1" font-size="10" font-family="Inter, sans-serif">Bancada</text>
+            <!-- Bases -->
+            <rect x="85" y="283" width="110" height="12" rx="2" fill="#0f172a" />
+            <rect x="330" y="283" width="110" height="12" rx="2" fill="#1e3a8a" />
+            <!-- Hastes Verticais -->
+            <rect x="137" y="45" width="6" height="238" fill="#64748b" />
+            <rect x="382" y="28" width="6" height="255" fill="#64748b" />
+            <!-- Haste Horizontal e Mufa -->
+            <rect x="230" y="38" width="230" height="6" fill="#64748b" />
+            <rect x="374" y="30" width="22" height="22" rx="3" fill="#0f172a" />
+            <text x="404" y="38" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter, sans-serif">Mufa dupla e</text>
+            <text x="404" y="50" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter, sans-serif">haste horizontal</text>
+            <!-- Régua 50 cm -->
+            <rect x="195" y="45" width="20" height="225" fill="#38bdf8" fill-opacity="0.15" stroke="#0284c7" stroke-width="1.5" />
+            <g stroke="#0284c7" stroke-width="1">
+              <line x1="207" y1="60" x2="215" y2="60" /><line x1="207" y1="80" x2="215" y2="80" />
+              <line x1="207" y1="100" x2="215" y2="100" /><line x1="207" y1="120" x2="215" y2="120" />
+              <line x1="207" y1="140" x2="215" y2="140" /><line x1="207" y1="160" x2="215" y2="160" />
+              <line x1="207" y1="180" x2="215" y2="180" /><line x1="207" y1="200" x2="215" y2="200" />
+              <line x1="207" y1="220" x2="215" y2="220" /><line x1="207" y1="240" x2="215" y2="240" />
+            </g>
+            <text x="150" y="75" fill="#0284c7" font-size="11" font-weight="700" font-family="Inter, sans-serif">Régua</text>
+            <text x="145" y="88" fill="#0284c7" font-size="10" font-family="Inter, sans-serif">(50 cm)</text>
+            <!-- Garra -->
+            <rect x="137" y="146" width="42" height="5" fill="#94a3b8" />
+            <rect x="176" y="140" width="19" height="16" rx="2" fill="#dc2626" />
+            <text x="45" y="145" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Suporte e garra</text>
+            <text x="55" y="157" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">de fixação</text>
+            <!-- Mola Helicoidal -->
+            <path d="M260 44 L260 56 L272 62 L248 70 L272 78 L248 86 L272 94 L248 102 L272 110 L248 118 L272 126 L248 134 L272 142 L260 148 L260 198" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="285" y="92" fill="#329A3E" font-size="11" font-weight="700" font-family="Inter, sans-serif">Mola helicoidal</text>
+            <text x="285" y="105" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">(constante k)</text>
+            <!-- Linha de Equilíbrio -->
+            <line x1="215" y1="148" x2="260" y2="148" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="166" y="169" fill="#f97316" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">x_eq</text>
+            <!-- Porta-Massas -->
+            <rect x="242" y="198" width="36" height="26" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+            <text x="285" y="209" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter, sans-serif">Porta-massas e</text>
+            <text x="285" y="221" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter, sans-serif">massas aferidas (m)</text>
+            <!-- Seta Oscilação -->
+            <path d="M260 232 L260 254" stroke="#22c55e" stroke-width="2.5" />
+            <polygon points="260,228 255,235 265,235" fill="#22c55e" />
+            <polygon points="260,258 255,251 265,251" fill="#22c55e" />
+            <text x="285" y="242" fill="#22c55e" font-size="10" font-weight="700" font-family="Inter, sans-serif">Oscilação vertical</text>
+            <text x="285" y="254" fill="#22c55e" font-size="10" font-family="Inter, sans-serif">(Amplitude A₀ ≤ 8 cm)</text>
+            <!-- Legenda inferior -->
+            <rect x="135" y="264" width="270" height="20" rx="6" fill="#14532d" fill-opacity="0.25" stroke="#329A3E" stroke-width="1" />
+            <text x="270" y="277" text-anchor="middle" fill="#329A3E" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">T = 2π√(m/k)  |  F_el = −k · Δx</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Variáveis + Problemas Enfrentados -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Variáveis do Experimento -->
+        <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Variáveis Controladas, Independentes e Dependentes</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-[#1B5E20] text-white">
+                  <th class="p-2.5 rounded-tl-xl">Etapa</th>
+                  <th class="p-2.5">Variável Independente</th>
+                  <th class="p-2.5">Variável Dependente</th>
+                  <th class="p-2.5 rounded-tr-xl">Variáveis Controladas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="p-2.5 font-bold text-[#1B5E20] dark:text-emerald-400">Etapa 1<br>(Massa)</td>
+                  <td class="p-2.5 font-mono">m (0,05 a 0,20 kg)</td>
+                  <td class="p-2.5">Período <em>T</em> (s) e <em>T</em><sup>2</sup> (s<sup>2</sup>)</td>
+                  <td class="p-2.5 text-slate-500 dark:text-slate-400">Mesma mola (<em>k</em>), amplitude <em>A</em><sub>0</sub> e alinhamento vertical.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-[#1B5E20] dark:text-emerald-400">Etapa 2<br>(Rigidez)</td>
+                  <td class="p-2.5 font-mono">k (2,25 a 15,00 N/m)</td>
+                  <td class="p-2.5">Período <em>T</em> (s) e <em>T</em><sup>2</sup> (s<sup>2</sup>)</td>
+                  <td class="p-2.5 text-slate-500 dark:text-slate-400">Massa <em>m</em> constante, amplitude <em>A</em><sub>0</sub> e mesmo observador.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-[#1B5E20] dark:text-emerald-400">Etapa 3<br>(Amplitude)</td>
+                  <td class="p-2.5 font-mono">A₀ (2,0 a 8,0 cm)</td>
+                  <td class="p-2.5">Período <em>T</em> (s) e razão <em>T</em>(<em>A</em><sub>0</sub>)/<em>T</em><sub>0</sub></td>
+                  <td class="p-2.5 text-slate-500 dark:text-slate-400">Massa <em>m</em> constante, mesma mola <em>k</em> e ausência de vento.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Problemas Enfrentados -->
+        <div class="lg:col-span-5 p-6 rounded-3xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+              Relato Metodológico • Seção G.2
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Acoplamento Pendular em Grandes Elongações</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
+              <strong>Problema:</strong> Ao tentar atingir <em>A</em><sub>0</sub> = 10,0 cm na Etapa 3, o sistema deixava de oscilar puramente na vertical e passava a balançar lateralmente como um pêndulo, desviando da régua e dissipando energia em dois eixos.
+            </p>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong>Solução Adotada:</strong> Definiu-se o teto experimental em <strong>A<sub>0</sub> = 8,0 cm</strong> (descartando 10,0 cm) e padronizou-se a soltura rigorosamente alinhada ao eixo vertical central, repetindo qualquer série com balanço lateral perceptível.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 3: COLETA DE DADOS E TABELAS INTERATIVAS (ETAPAS 1, 2 E 3)      -->
+    <!-- ===================================================================== -->
+    <section id="dados" class="scroll-mt-24 space-y-6 print-break">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Seção G.1 • Tratamento Estatístico</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Tabelas Experimentais de Aquisição de Dados</h2>
+        </div>
+
+        <!-- Seletor de Abas das Tabelas -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700 no-print">
+          <button type="button" onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1B5E20] text-white shadow transition">
+            Tabela 1: Massa (m)
+          </button>
+          <button type="button" onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            Tabela 2: Rigidez (k)
+          </button>
+          <button type="button" onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            Tabela 3: Amplitude (A₀)
+          </button>
+        </div>
+      </div>
+
+      <!-- Container das 3 Tabelas -->
+      <div class="bg-white dark:bg-[#111C2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+
+        <!-- TABELA 1: ETAPA 1 (MASSA) -->
+        <div id="panel-tab1" class="tab-panel p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Tabela 1 (Etapa 1) — Variação da Massa Suspensa (m)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">5 séries de 10 oscilações (<em>t</em><sub>10</sub>) mantendo constante elástica <em>k</em> e amplitude inicial <em>A</em><sub>0</sub> fixas.</p>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 text-[#1B5E20] dark:text-emerald-400 font-mono text-xs font-bold">k_exp = 8,44 N/m</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-[#1B5E20] text-white font-semibold">
+                  <th class="py-3 px-2 rounded-tl-xl">Ensaio</th>
+                  <th class="py-3 px-2">Massa <em>m</em> (kg)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>1</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>2</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>3</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>4</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>5</sub> (s)</th>
+                  <th class="py-3 px-2">Dispersão (s)</th>
+                  <th class="py-3 px-2">Δ<em>t</em> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>méd</sub> (s)</th>
+                  <th class="py-3 px-2 bg-emerald-800">Período <em>T</em> (s)</th>
+                  <th class="py-3 px-2 bg-emerald-900 rounded-tr-xl"><em>T</em><sup>2</sup> (s<sup>2</sup>)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">1</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">0,05</td>
+                  <td class="py-3 px-2">5,63</td>
+                  <td class="py-3 px-2">5,43</td>
+                  <td class="py-3 px-2">5,61</td>
+                  <td class="py-3 px-2">5,63</td>
+                  <td class="py-3 px-2">5,49</td>
+                  <td class="py-3 px-2 text-slate-500">0,20</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,100</td>
+                  <td class="py-3 px-2">5,56</td>
+                  <td class="py-3 px-2 font-bold text-slate-900 dark:text-white bg-emerald-500/5">0,556</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400 bg-sky-500/5">0,309</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">2</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">0,10</td>
+                  <td class="py-3 px-2">7,30</td>
+                  <td class="py-3 px-2">7,46</td>
+                  <td class="py-3 px-2">7,41</td>
+                  <td class="py-3 px-2">7,49</td>
+                  <td class="py-3 px-2">7,66</td>
+                  <td class="py-3 px-2 text-slate-500">0,36</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400 font-bold">0,180</td>
+                  <td class="py-3 px-2">7,46</td>
+                  <td class="py-3 px-2 font-bold text-slate-900 dark:text-white bg-emerald-500/5">0,746</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400 bg-sky-500/5">0,557</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">3</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">0,15</td>
+                  <td class="py-3 px-2">8,69</td>
+                  <td class="py-3 px-2">8,79</td>
+                  <td class="py-3 px-2">8,73</td>
+                  <td class="py-3 px-2">8,74</td>
+                  <td class="py-3 px-2">8,74</td>
+                  <td class="py-3 px-2 text-slate-500">0,10</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,050</td>
+                  <td class="py-3 px-2">8,74</td>
+                  <td class="py-3 px-2 font-bold text-slate-900 dark:text-white bg-emerald-500/5">0,874</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400 bg-sky-500/5">0,764</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">4</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">0,20</td>
+                  <td class="py-3 px-2">10,18</td>
+                  <td class="py-3 px-2">10,18</td>
+                  <td class="py-3 px-2">9,93</td>
+                  <td class="py-3 px-2">10,21</td>
+                  <td class="py-3 px-2">10,02</td>
+                  <td class="py-3 px-2 text-slate-500">0,28</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,140</td>
+                  <td class="py-3 px-2">10,10</td>
+                  <td class="py-3 px-2 font-bold text-slate-900 dark:text-white bg-emerald-500/5">1,010</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400 bg-sky-500/5">1,020</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABELA 2: ETAPA 2 (RIGIDEZ k) -->
+        <div id="panel-tab2" class="tab-panel hidden p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Tabela 2 (Etapa 2) — Variação da Constante Elástica (k)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">5 molas helicoidais distintas com massa suspensa <em>m</em> e amplitude inicial <em>A</em><sub>0</sub> constantes.</p>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 font-mono text-xs font-bold">5 Molas Testadas</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-[#1B5E20] text-white font-semibold">
+                  <th class="py-3 px-2 rounded-tl-xl">Ensaio</th>
+                  <th class="py-3 px-2">Mola / <em>k</em> (N/m)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>1</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>2</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>3</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>4</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>5</sub> (s)</th>
+                  <th class="py-3 px-2">Disp. (s)</th>
+                  <th class="py-3 px-2">Δ<em>t</em> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>méd</sub> (s)</th>
+                  <th class="py-3 px-2 bg-emerald-800"><em>T</em> (s)</th>
+                  <th class="py-3 px-2 bg-emerald-900"><em>T</em><sup>2</sup> (s<sup>2</sup>)</th>
+                  <th class="py-3 px-2 bg-sky-900 rounded-tr-xl">1/<em>k</em> (m/N)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">1</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">Mola 1 (2,25)</td>
+                  <td class="py-3 px-2">9,94</td>
+                  <td class="py-3 px-2">10,10</td>
+                  <td class="py-3 px-2">10,03</td>
+                  <td class="py-3 px-2">9,96</td>
+                  <td class="py-3 px-2">10,00</td>
+                  <td class="py-3 px-2 text-slate-500">0,16</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,080</td>
+                  <td class="py-3 px-2">10,006</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">1,001</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400">1,002</td>
+                  <td class="py-3 px-2 font-bold">0,444</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">2</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">Mola 2 (9,81)</td>
+                  <td class="py-3 px-2">4,75</td>
+                  <td class="py-3 px-2">4,94</td>
+                  <td class="py-3 px-2">5,06</td>
+                  <td class="py-3 px-2">4,79</td>
+                  <td class="py-3 px-2">4,97</td>
+                  <td class="py-3 px-2 text-slate-500">0,31</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,155</td>
+                  <td class="py-3 px-2">4,902</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,490</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400">0,240</td>
+                  <td class="py-3 px-2 font-bold">0,102</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">3</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">Mola 3 (5,30)</td>
+                  <td class="py-3 px-2">6,81</td>
+                  <td class="py-3 px-2">6,62</td>
+                  <td class="py-3 px-2">6,70</td>
+                  <td class="py-3 px-2">6,92</td>
+                  <td class="py-3 px-2">6,82</td>
+                  <td class="py-3 px-2 text-slate-500">0,30</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,150</td>
+                  <td class="py-3 px-2">6,774</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,677</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400">0,458</td>
+                  <td class="py-3 px-2 font-bold">0,189</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">4</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">Mola 4 (3,00)</td>
+                  <td class="py-3 px-2">9,01</td>
+                  <td class="py-3 px-2">8,95</td>
+                  <td class="py-3 px-2">8,90</td>
+                  <td class="py-3 px-2">8,85</td>
+                  <td class="py-3 px-2">8,87</td>
+                  <td class="py-3 px-2 text-slate-500">0,16</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,080</td>
+                  <td class="py-3 px-2">8,916</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,892</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400">0,796</td>
+                  <td class="py-3 px-2 font-bold">0,333</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">5</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">Mola 5 (15,00)</td>
+                  <td class="py-3 px-2">4,10</td>
+                  <td class="py-3 px-2">4,26</td>
+                  <td class="py-3 px-2">4,09</td>
+                  <td class="py-3 px-2">4,11</td>
+                  <td class="py-3 px-2">4,07</td>
+                  <td class="py-3 px-2 text-slate-500">0,19</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,095</td>
+                  <td class="py-3 px-2">4,126</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,413</td>
+                  <td class="py-3 px-2 font-bold text-sky-600 dark:text-sky-400">0,171</td>
+                  <td class="py-3 px-2 font-bold">0,067</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABELA 3: ETAPA 3 (AMPLITUDE A0) -->
+        <div id="panel-tab3" class="tab-panel hidden p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Tabela 3 (Etapa 3) — Variação da Amplitude Inicial (A<sub>0</sub>)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Verificação do isocronismo do MHS mantendo massa <em>m</em> e constante elástica <em>k</em> constantes.</p>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 font-mono text-xs font-bold">Isocronismo Validado</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-[#1B5E20] text-white font-semibold">
+                  <th class="py-3 px-2 rounded-tl-xl">Ensaio</th>
+                  <th class="py-3 px-2">Amplitude <em>A</em><sub>0</sub> (cm)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>1</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>2</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>3</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>4</sub> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>5</sub> (s)</th>
+                  <th class="py-3 px-2">Dispersão (s)</th>
+                  <th class="py-3 px-2">Δ<em>t</em> (s)</th>
+                  <th class="py-3 px-2"><em>t</em><sub>méd</sub> (s)</th>
+                  <th class="py-3 px-2 bg-emerald-800">Período <em>T</em> (s)</th>
+                  <th class="py-3 px-2 bg-amber-800 rounded-tr-xl">Razão <em>T</em>(<em>A</em><sub>0</sub>)/<em>T</em><sub>0</sub></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">1</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">2,0</td>
+                  <td class="py-3 px-2">5,80</td>
+                  <td class="py-3 px-2">5,87</td>
+                  <td class="py-3 px-2">5,84</td>
+                  <td class="py-3 px-2">5,80</td>
+                  <td class="py-3 px-2">5,89</td>
+                  <td class="py-3 px-2 text-slate-500">0,09</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,045</td>
+                  <td class="py-3 px-2">5,84</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,584</td>
+                  <td class="py-3 px-2 font-bold text-amber-600 dark:text-amber-400">1,00</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">2</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">4,0</td>
+                  <td class="py-3 px-2">5,92</td>
+                  <td class="py-3 px-2">6,00</td>
+                  <td class="py-3 px-2">5,89</td>
+                  <td class="py-3 px-2">5,82</td>
+                  <td class="py-3 px-2">5,99</td>
+                  <td class="py-3 px-2 text-slate-500">0,18</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,090</td>
+                  <td class="py-3 px-2">5,92</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,592</td>
+                  <td class="py-3 px-2 font-bold text-amber-600 dark:text-amber-400">1,01</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">3</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">6,0</td>
+                  <td class="py-3 px-2">6,01</td>
+                  <td class="py-3 px-2">5,88</td>
+                  <td class="py-3 px-2">5,99</td>
+                  <td class="py-3 px-2">5,90</td>
+                  <td class="py-3 px-2">5,97</td>
+                  <td class="py-3 px-2 text-slate-500">0,13</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,065</td>
+                  <td class="py-3 px-2">5,95</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,595</td>
+                  <td class="py-3 px-2 font-bold text-amber-600 dark:text-amber-400">1,02</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <td class="py-3 px-2 font-bold">4</td>
+                  <td class="py-3 px-2 font-bold text-[#1B5E20] dark:text-emerald-400">8,0</td>
+                  <td class="py-3 px-2">6,02</td>
+                  <td class="py-3 px-2">6,02</td>
+                  <td class="py-3 px-2">5,96</td>
+                  <td class="py-3 px-2">5,98</td>
+                  <td class="py-3 px-2">6,00</td>
+                  <td class="py-3 px-2 text-slate-500">0,06</td>
+                  <td class="py-3 px-2 text-amber-600 dark:text-amber-400">0,030</td>
+                  <td class="py-3 px-2">6,00</td>
+                  <td class="py-3 px-2 font-bold bg-emerald-500/5">0,600</td>
+                  <td class="py-3 px-2 font-bold text-amber-600 dark:text-amber-400">1,03</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 4: ANÁLISE GRÁFICA (OS 5 GRÁFICOS ORIGINAIS DO GRUPO)           -->
+    <!-- ===================================================================== -->
+    <section id="graficos" class="scroll-mt-24 space-y-8 print-break">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Seção H • Regressão Linear e Tendências</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Análise Gráfica dos Resultados Experimentais</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Gráficos elaborados pela equipa com barras de erro experimentais e curvas de tendência. Clique em qualquer gráfico para ampliar.</p>
+      </div>
+
+      <!-- Grid dos 5 Gráficos Reais -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Gráfico 1: T x m -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Gráfico 1 — Período Médio (<span class="font-mono">T</span>) × Massa (<span class="font-mono">m</span>)</h3>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B5E20] dark:text-emerald-400 font-bold">T ∝ √m</span>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white p-2 border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="openLightbox('midia/grafico_Txm.jpeg', 'Gráfico 1 — Período Médio T (s) × Massa (kg)')">
+            <img src="midia/grafico_Txm.jpeg" alt="Gráfico T x m" class="w-full h-64 object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Crescimento não linear: ao quadruplicar a massa (0,05 → 0,20 kg), <em>T</em> aumenta de 0,556 s para 1,010 s (fator 1,82×).</p>
+        </div>
+
+        <!-- Gráfico 2: T² x m (Linearização) -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Gráfico 2 — Linearização (<span class="font-mono">T²</span>) × Massa (<span class="font-mono">m</span>)</h3>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold">R² = 0,9985</span>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white p-2 border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="openLightbox('midia/grafico_T2xm.jpeg', 'Gráfico 2 — Período Quadrático T² × Massa (kg)')">
+            <img src="midia/grafico_T2xm.jpeg" alt="Gráfico T² x m" class="w-full h-64 object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Ajuste linear <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">y = 4,6800x + 0,0775</span>, fornecendo <strong>k<sub>exp</sub> = 4π² / 4,6800 ≈ 8,44 N/m</strong>.</p>
+        </div>
+
+        <!-- Gráfico 3: T x k -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Gráfico 3 — Período (<span class="font-mono">T</span>) × Constante Elástica (<span class="font-mono">k</span>)</h3>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B5E20] dark:text-emerald-400 font-bold">T ∝ 1/√k</span>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white p-2 border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="openLightbox('midia/grafico_Txk.jpeg', 'Gráfico 3 — Período Médio T (s) × Constante Elástica k (N/m)')">
+            <img src="midia/grafico_Txk.jpeg" alt="Gráfico T x k" class="w-full h-64 object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Decaimento não linear inverso: molas mais rígidas (15,00 N/m) oscilam muito mais rápido (<em>T</em> = 0,413 s) que molas flexíveis (2,25 N/m, <em>T</em> = 1,001 s).</p>
+        </div>
+
+        <!-- Gráfico 4: T² x 1/k -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Gráfico 4 — Linearização (<span class="font-mono">T²</span>) × Inverso da Rigidez (<span class="font-mono">1/k</span>)</h3>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold">T² ∝ 1/k</span>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white p-2 border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="openLightbox('midia/grafico_T2x1k.jpeg', 'Gráfico 4 — Período Quadrático T² × Razão Inversa 1/k (m/N)')">
+            <img src="midia/grafico_T2x1k.jpeg" alt="Gráfico T² x 1/k" class="w-full h-64 object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Proporcionalidade linear crescente entre <em>T</em><sup>2</sup> e 1/<em>k</em>, corroborando o modelo <span class="font-mono">T² = (4π²m)·(1/k)</span>.</p>
+        </div>
+
+        <!-- Gráfico 5: Isocronismo -->
+        <div class="lg:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Gráfico 5 — Verificação do Isocronismo: Razão <span class="font-mono">T(A₀)/T₀</span> × Amplitude Inicial (<span class="font-mono">A₀</span>)</h3>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold">Variação Máxima: 3,0%</span>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white p-2 border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="openLightbox('midia/grafico_isocronismo.jpeg', 'Gráfico 5 — Razão TA0/T0 × Amplitude Inicial A0')">
+            <img src="midia/grafico_isocronismo.jpeg" alt="Gráfico TA0/T0 x A0" class="w-full max-w-2xl h-64 object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Para amplitudes de 2,0 cm a 8,0 cm, o período permaneceu praticamente invariante (0,584 s a 0,600 s), mantendo a razão relativa entre 1,00 e 1,03 frente à linha teórica ideal (1,00).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 5: DISCUSSÃO, INCERTEZAS E CONCLUSÃO                            -->
+    <!-- ===================================================================== -->
+    <section id="discussao" class="scroll-mt-24 space-y-8 print-break">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Seções I, J & K</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Discussão dos Resultados, Incertezas e Conclusão</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Discussão Científica -->
+        <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Síntese Interpretativa das Três Etapas</h3>
+          <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p>
+              <strong>1. Dependência com a Massa e Determinação de <em>k</em><sub>exp</sub>:</strong> A linearização <em>T</em><sup>2</sup> × <em>m</em> apresentou coeficiente de determinação <em>R</em><sup>2</sup> = 0,9985, validando a equação teórica do MHS. A partir do coeficiente angular <em>m</em><sub>reta</sub> = 4,6800 s<sup>2</sup>/kg, determinou-se <strong>k<sub>exp</sub> = 8,44 N/m</strong>. O intercepto positivo (<em>b</em> = 0,0775 s<sup>2</sup>) explica-se pela massa efetiva da própria mola helicoidal e do suporte porta-massas.
+            </p>
+            <p>
+              <strong>2. Dependência com a Constante Elástica:</strong> Na Etapa 2, ao variar a rigidez entre 2,25 N/m e 15,00 N/m, o período médio caiu de 1,001 s para 0,413 s, e o gráfico <em>T</em><sup>2</sup> × (1/<em>k</em>) exibiu linearidade crescente conforme previsto por <em>T</em> = 2π√(<em>m</em>/<em>k</em>).
+            </p>
+            <p>
+              <strong>3. Independência da Amplitude (Isocronismo):</strong> Na Etapa 3, a variação relativa máxima entre 2,0 cm e 8,0 cm foi de apenas 3% (<em>T</em>(<em>A</em><sub>0</sub>)/<em>T</em><sub>0</sub> = 1,03), confirmando empiricamente o isocronismo das pequenas oscilações.
+            </p>
+          </div>
+        </div>
+
+        <!-- Propagação de Incertezas -->
+        <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Tratamento Estatístico de Incertezas</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            A incerteza temporal foi calculada pelo <strong>Método da Semi-Amplitude</strong>: <span class="font-mono font-semibold">Δt = (t_máx − t_mín) / 2</span>. Tomando o Ensaio 2 da Etapa 1 (<em>m</em> = 0,10 kg, maior dispersão):
+          </p>
+          <div class="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm space-y-1.5">
+            <div class="text-slate-400">// Pior caso observado (m = 0,10 kg):</div>
+            <div>Δt = (7,66 − 7,30) / 2 = <span class="text-amber-400 font-bold">0,180 s</span></div>
+            <div>ΔT = Δt / 10 = <span class="text-emerald-400 font-bold">± 0,018 s</span></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Nas demais séries, as incertezas no período médio mantiveram-se entre <strong>±0,003 s e ±0,016 s</strong>, demonstrando como a contagem de 10 ciclos dilui eficientemente o atraso fisiológico de acionamento manual do cronômetro.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card Final de Conclusão -->
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#1B5E20] to-[#144318] text-white shadow-xl">
+        <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-widest mb-2">
+          <span>Seção K • Fechamento Científico</span>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-extrabold mb-3">Conclusão Geral do Experimento</h3>
+        <p class="text-sm sm:text-base text-emerald-50/95 leading-relaxed">
+          A investigação experimental validou com elevado rigor os modelos teóricos da Lei de Hooke e do Movimento Harmônico Simples (MHS). Na Etapa 1, comprovou-se a relação não linear <em>T</em> ∝ √<em>m</em>, enquanto a linearização <em>T</em><sup>2</sup> × <em>m</em> forneceu excelente ajuste linear (<em>R</em><sup>2</sup> = 0,9985), permitindo determinar a constante elástica da mola em <strong><em>k</em><sub>exp</sub> ≈ 8,44 N/m</strong>. Na Etapa 2, confirmou-se a dependência inversa <em>T</em> ∝ 1/√<em>k</em> e a linearidade de <em>T</em><sup>2</sup> × (1/<em>k</em>). Na Etapa 3, a variação máxima de apenas 3% no período entre amplitudes de 2,0 cm e 8,0 cm comprovou o isocronismo do MHS, enquanto a delimitação da amplitude em 8,0 cm (evitando o balanço lateral pendular) e a cronometragem de 10 oscilações mantiveram as incertezas reduzidas (Δ<em>T</em> ≤ 0,018 s) e asseguraram plena sustentação quantitativa aos resultados.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 6: NOSSO TRABALHO NA PRÁTICA (FOTOS E VÍDEOS DO LABORATÓRIO)    -->
+    <!-- ===================================================================== -->
+    <section id="na-pratica" class="scroll-mt-24 space-y-8 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 no-print">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#329A3E] dark:text-emerald-400">Registo Audiovisual • Laboratório de Física IFMS</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Nosso Trabalho na Prática</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Registos reais da montagem do kit PHYWE, aferição das massas, controlo da amplitude inicial e cronometragem das oscilações.</p>
+        </div>
+
+        <!-- Filtro de Mídia -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700">
+          <button type="button" onclick="filterPractice('todos')" id="prac-todos" class="prac-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1B5E20] text-white shadow transition">
+            Tudo (11)
+          </button>
+          <button type="button" onclick="filterPractice('videos')" id="prac-videos" class="prac-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+            Vídeos dos Ensaios (5)
+          </button>
+          <button type="button" onclick="filterPractice('fotos')" id="prac-fotos" class="prac-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+            Fotografias (6)
+          </button>
+        </div>
+      </div>
+
+      <!-- Subsecção: Vídeos dos Ensaios -->
+      <div id="block-videos" class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          Vídeos da Execução Experimental (Cronometragem de 10 Ciclos)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <video controls preload="metadata" class="w-full h-64 object-cover bg-black">
+              <source src="midia/video_1.mp4" type="video/mp4" />
+            </video>
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-[#329A3E] dark:text-emerald-400">ENSAIO 01 • 8,5 s</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Contagem das 10 oscilações completas com régua milimetrada paralela e cronómetro digital.</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <video controls preload="metadata" class="w-full h-64 object-cover bg-black">
+              <source src="midia/video_2.mp4" type="video/mp4" />
+            </video>
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-[#329A3E] dark:text-emerald-400">ENSAIO 02 • 9,5 s</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Verificação da oscilação puramente vertical sem acoplamento pendular lateral.</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <video controls preload="metadata" class="w-full h-64 object-cover bg-black">
+              <source src="midia/video_3.mp4" type="video/mp4" />
+            </video>
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-[#329A3E] dark:text-emerald-400">ENSAIO 03 • 7,2 s</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Soltura a partir do repouso na marcação de amplitude inicial (Etapa 3 — Isocronismo).</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <video controls preload="metadata" class="w-full h-64 object-cover bg-black">
+              <source src="midia/video_4.mp4" type="video/mp4" />
+            </video>
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-[#329A3E] dark:text-emerald-400">ENSAIO 04 • 6,2 s</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Ensaio dinâmico da mola helicoidal com massa aferida suspensa.</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <video controls preload="metadata" class="w-full h-64 object-cover bg-black">
+              <source src="midia/video_5.mp4" type="video/mp4" />
+            </video>
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-[#329A3E] dark:text-emerald-400">ENSAIO 05 • 3,4 s</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Registo curto da estabilidade do período em regime harmónico simples.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsecção: Fotografias da Bancada -->
+      <div id="block-fotos" class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#329A3E]"></span>
+          Fotografias da Montagem e Instrumentação (Clique para ampliar)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_1_massas.jpeg', 'Massas aferidas ranhuradas PHYWE (50 g cada)')">
+            <img src="midia/foto_1_massas.jpeg" alt="Massas aferidas PHYWE" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 01 • MASSAS AFERIDAS</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Massas cilíndricas ranhuradas PHYWE de 50 g utilizadas na Etapa 1.</p>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_2_amplitude.jpeg', 'Ajuste da amplitude inicial A₀ na régua milimetrada')">
+            <img src="midia/foto_2_amplitude.jpeg" alt="Ajuste de amplitude" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 02 • ELONGAÇÃO INICIAL</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Posicionamento manual da massa antes da soltura alinhado à régua de 50 cm.</p>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_3_equilibrio.jpeg', 'Referência de equilíbrio estático x_eq')">
+            <img src="midia/foto_3_equilibrio.jpeg" alt="Equilíbrio estático" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 03 • PONTO DE EQUILÍBRIO</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Indicador visual na extremidade inferior da mola para leitura precisa sem paralaxe.</p>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_4_bancada.jpeg', 'Arranjo experimental completo na bancada do IFMS')">
+            <img src="midia/foto_4_bancada.jpeg" alt="Bancada completa" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 04 • ARRANJO COMPLETO</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Suportes universais, mufa dupla, régua acrílica e balança digital de precisão.</p>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_5_molas.jpeg', 'Ensaio comparativo de constantes elásticas (Etapa 2)')">
+            <img src="midia/foto_5_molas.jpeg" alt="Troca de molas" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 05 • CONSTANTES ELÁSTICAS</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Substituição das molas helicoidais (2,25 a 15,00 N/m) mantendo a massa fixa.</p>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl overflow-hidden bg-white dark:bg-[#111C2D] border border-slate-200 dark:border-slate-800 shadow-sm cursor-zoom-in" onclick="openLightbox('midia/foto_6_soltura.jpeg', 'Soltura vertical controlada no eixo da mola')">
+            <img src="midia/foto_6_soltura.jpeg" alt="Soltura vertical" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300" />
+            <div class="p-4">
+              <span class="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">FOTO 06 • CONTROLO DE SOLTURA</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Procedimento padronizado de liberação vertical até o limite de A₀ = 8,0 cm.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal Lightbox para Ampliar Gráficos e Fotos -->
+    <div id="mediaLightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox()">
+      <div class="max-w-4xl w-full bg-white dark:bg-[#111C2D] rounded-3xl overflow-hidden border border-slate-700 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+          <span id="lightboxCaption" class="text-sm font-bold text-slate-900 dark:text-white"></span>
+          <button type="button" onclick="closeLightbox()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold hover:bg-rose-600 hover:text-white transition">Fechar ✕</button>
+        </div>
+        <div class="p-4 bg-slate-100 dark:bg-slate-950 flex justify-center">
+          <img id="lightboxImg" src="" alt="Visualização ampliada" class="max-h-[78vh] w-auto object-contain rounded-xl" />
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Rodapé Institucional -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#080E17] py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#329A3E]"></span>
+        <span><strong>IFMS — Instituto Federal de Mato Grosso do Sul</strong> • Campus Três Lagoas – MS</span>
+      </div>
+      <div>
+        Curso Técnico Integrado em Informática (2A) • Felipe Prevelato, Bryan Ramos & Matheus Souza • 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS: TEMA, ABAS, SIMULADOR CANVAS E GALERIA                       -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Gerenciamento de Tema Claro / Escuro
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('ifms-theme') !== 'light') {
+      htmlEl.classList.add('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('ifms-theme', isDark ? 'dark' : 'light');
+    });
+
+    // 2. Menu Mobile e Barra de Progresso de Leitura
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('readingProgress').style.width = pct + '%';
+    });
+
+    // 3. Sistema de Abas das Tabelas
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#1B5E20]', 'text-white', 'shadow', 'font-bold');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+      activeBtn.classList.add('bg-[#1B5E20]', 'text-white', 'shadow', 'font-bold');
+    }
+
+    // 4. Filtro e Lightbox da Secção "Nosso Trabalho na Prática"
+    function filterPractice(type) {
+      const vBlock = document.getElementById('block-videos');
+      const fBlock = document.getElementById('block-fotos');
+      vBlock.classList.toggle('hidden', type === 'fotos');
+      fBlock.classList.toggle('hidden', type === 'videos');
+
+      document.querySelectorAll('.prac-btn').forEach(btn => {
+        btn.classList.remove('bg-[#1B5E20]', 'text-white', 'shadow', 'font-bold');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+      });
+      const active = document.getElementById('prac-' + type);
+      active.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+      active.classList.add('bg-[#1B5E20]', 'text-white', 'shadow', 'font-bold');
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('mediaLightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('mediaLightbox').classList.add('hidden');
+    }
+
+    // 5. Simulador Interativo do Sistema Massa-Mola (HTML5 Canvas)
+    const canvas = document.getElementById('springCanvas');
+    const ctx = canvas.getContext('2d');
+    const sliderMass = document.getElementById('sliderMass');
+    const sliderK = document.getElementById('sliderK');
+    const sliderAmp = document.getElementById('sliderAmp');
+
+    let simState = {
+      m: 0.10,
+      k: 8.44,
+      ampCm: 4.0,
+      t: 0,
+      running: true,
+      lastTimestamp: null
+    };
+
+    function resizeSimCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeSimCanvas);
+
+    function updateSimTelemetry() {
+      simState.m = parseFloat(sliderMass.value);
+      simState.k = parseFloat(sliderK.value);
+      simState.ampCm = parseFloat(sliderAmp.value);
+
+      const omega = Math.sqrt(simState.k / simState.m);
+      const T = (2 * Math.PI) / omega;
+      const T2 = T * T;
+
+      document.getElementById('valMass').textContent = simState.m.toFixed(2).replace('.', ',') + ' kg';
+      document.getElementById('valK').textContent = simState.k.toFixed(2).replace('.', ',') + ' N/m';
+      document.getElementById('valAmp').textContent = simState.ampCm.toFixed(1).replace('.', ',') + ' cm';
+
+      document.getElementById('outT').textContent = T.toFixed(3).replace('.', ',') + ' s';
+      document.getElementById('outT2').textContent = T2.toFixed(3).replace('.', ',') + ' s²';
+      document.getElementById('outOmega').textContent = omega.toFixed(2).replace('.', ',') + ' rad/s';
+    }
+
+    function setSpringPreset(val) {
+      sliderK.value = val;
+      updateSimTelemetry();
+    }
+
+    sliderMass.addEventListener('input', updateSimTelemetry);
+    sliderK.addEventListener('input', updateSimTelemetry);
+    sliderAmp.addEventListener('input', updateSimTelemetry);
+
+    document.getElementById('simPlayPause').addEventListener('click', (e) => {
+      simState.running = !simState.running;
+      e.target.textContent = simState.running ? 'Pausar' : 'Continuar';
+      if (simState.running) simState.lastTimestamp = performance.now();
+    });
+
+    document.getElementById('simReset').addEventListener('click', () => {
+      simState.t = 0;
+      simState.lastTimestamp = performance.now();
+    });
+
+    function drawSpringSimulation(timestamp) {
+      if (!simState.lastTimestamp) simState.lastTimestamp = timestamp;
+      const dt = (timestamp - simState.lastTimestamp) / 1000;
+      simState.lastTimestamp = timestamp;
+
+      if (simState.running) {
+        simState.t += Math.min(dt, 0.05);
+      }
+
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // Fundo técnico gradiente
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#09111E');
+      bgGrad.addColorStop(1, '#111C2D');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grade sutil
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 25) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 25) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const omega = Math.sqrt(simState.k / simState.m);
+      const T = (2 * Math.PI) / omega;
+      const ampMeters = simState.ampCm / 100;
+      const xMeters = ampMeters * Math.cos(omega * simState.t);
+      const forceN = -simState.k * xMeters;
+
+      // Atualiza HUD
+      document.getElementById('simClock').textContent = simState.t.toFixed(2).replace('.', ',') + ' s';
+      document.getElementById('simCycles').textContent = Math.floor(simState.t / T);
+      document.getElementById('simForce').textContent = forceN.toFixed(2).replace('.', ',') + ' N';
+
+      // Geometria do suporte e mola
+      const centerX = w * 0.52;
+      const rulerX = centerX - 115;
+      const topAnchorY = 62;
+      const eqY = h * 0.52;
+      const pxPerCm = 9.5;
+      const currentY = eqY + (xMeters * 100) * pxPerCm;
+
+      // Desenha Régua Milimetrada (0 a 50 cm)
+      const rulerTop = eqY - 12 * pxPerCm;
+      const rulerHeight = 24 * pxPerCm;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(rulerX, rulerTop, 28, rulerHeight);
+      ctx.strokeRect(rulerX, rulerTop, 28, rulerHeight);
+
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.textAlign = 'right';
+      for (let cm = -10; cm <= 10; cm++) {
+        const tickY = eqY + cm * pxPerCm;
+        const isMajor = cm % 2 === 0;
+        ctx.beginPath();
+        ctx.moveTo(rulerX + 28, tickY);
+        ctx.lineTo(rulerX + (isMajor ? 16 : 22), tickY);
+        ctx.stroke();
+        if (isMajor) {
+          ctx.fillText((25 + cm) + '', rulerX - 6, tickY + 3);
+        }
+      }
+
+      // Linha tracejada de Equilíbrio Estático (x_eq)
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rulerX + 28, eqY);
+      ctx.lineTo(centerX + 75, eqY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.textAlign = 'left';
+      ctx.fillText('Equilíbrio (x=0)', centerX + 80, eqY + 4);
+
+      // Suporte Superior
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(centerX - 65, topAnchorY - 8, 130, 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(centerX, topAnchorY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Desenho da Mola Helicoidal
+      const coils = 16;
+      const springTop = topAnchorY + 8;
+      const springBottom = currentY - 22;
+      const springLen = Math.max(30, springBottom - springTop);
+      const coilWidth = 18;
+      const wireThickness = 1.8 + (simState.k / 15) * 2.4;
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = wireThickness;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(centerX, topAnchorY);
+      ctx.lineTo(centerX, springTop);
+
+      for (let i = 0; i <= coils; i++) {
+        const frac = i / coils;
+        const sy = springTop + frac * springLen;
+        const sx = i === 0 || i === coils ? centerX : centerX + (i % 2 === 0 ? -coilWidth : coilWidth);
+        ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(centerX, currentY - 16);
+      ctx.stroke();
+
+      // Ponteiro indicador até a régua
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerX, currentY - 16);
+      ctx.lineTo(rulerX + 30, currentY - 16);
+      ctx.stroke();
+
+      // Bloco da Massa Suspensa
+      const massHeight = 24 + (simState.m / 0.20) * 22;
+      const massWidth = 48;
+      const massGrad = ctx.createLinearGradient(centerX - massWidth / 2, currentY - 16, centerX + massWidth / 2, currentY - 16 + massHeight);
+      massGrad.addColorStop(0, '#1B5E20');
+      massGrad.addColorStop(1, '#329A3E');
+
+      ctx.fillStyle = massGrad;
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(centerX - massWidth / 2, currentY - 16, massWidth, massHeight, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.round(simState.m * 1000) + 'g', centerX, currentY - 16 + massHeight / 2 + 4);
+
+      // Vetor Força Restauradora F_el = -k*x
+      if (Math.abs(xMeters) > 0.002) {
+        const vecLen = Math.min(85, Math.abs(forceN) * 65);
+        const dir = forceN > 0 ? 1 : -1;
+        const vecStartX = centerX + 42;
+        const vecStartY = currentY;
+        const vecEndY = vecStartY + dir * vecLen;
+
+        ctx.strokeStyle = '#f43f5e';
+        ctx.fillStyle = '#f43f5e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(vecStartX, vecStartY);
+        ctx.lineTo(vecStartX, vecEndY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(vecStartX, vecEndY + dir * 7);
+        ctx.lineTo(vecStartX - 5, vecEndY - dir * 2);
+        ctx.lineTo(vecStartX + 5, vecEndY - dir * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('F_el', vecStartX + 9, (vecStartY + vecEndY) / 2 + 4);
+      }
+
+      requestAnimationFrame(drawSpringSimulation);
+    }
+
+    // Inicialização ao carregar a página
+    window.addEventListener('load', () => {
+      resizeSimCanvas();
+      updateSimTelemetry();
+      requestAnimationFrame(drawSpringSimulation);
+    });
+  </script>
+</body>
+</html>
